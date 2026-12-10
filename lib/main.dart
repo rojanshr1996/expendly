@@ -91,8 +91,12 @@ Future<void> _initBackgroundServices(AppConfig config) async {
     if (!config.isProd || kDebugMode) {
       MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
-          tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
-          testDeviceIds: ['3183F11873D9EFBD0B19C0236AB90048'],
+          // tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
+          testDeviceIds: [
+            '46C0DB15A9FA6A4F25279356D6DAB1BC',
+            '1C06E5A48937F0CFF56867998657D82D',
+            '3183F11873D9EFBD0B19C0236AB90048'
+          ],
         ),
       );
     }

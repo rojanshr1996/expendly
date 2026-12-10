@@ -35,13 +35,17 @@ class RemoteConfigService {
   static const String keyUpdateUrlAndroid = 'update_url_android';
   static const String keyUpdateUrlIos = 'update_url_ios';
 
-  final StreamController<bool> _maintenanceStreamController = StreamController<bool>.broadcast();
+  final StreamController<bool> _maintenanceStreamController =
+      StreamController<bool>.broadcast();
   Stream<bool> get onMaintenanceChanged => _maintenanceStreamController.stream;
 
-  final StreamController<AppUpdateStatus> _updateStatusStreamController = StreamController<AppUpdateStatus>.broadcast();
-  Stream<AppUpdateStatus> get onUpdateStatusChanged => _updateStatusStreamController.stream;
+  final StreamController<AppUpdateStatus> _updateStatusStreamController =
+      StreamController<AppUpdateStatus>.broadcast();
+  Stream<AppUpdateStatus> get onUpdateStatusChanged =>
+      _updateStatusStreamController.stream;
 
-  final StreamController<bool> _adsEnabledStreamController = StreamController<bool>.broadcast();
+  final StreamController<bool> _adsEnabledStreamController =
+      StreamController<bool>.broadcast();
   Stream<bool> get onAdsEnabledChanged => _adsEnabledStreamController.stream;
 
   /// Initializes Remote Config defaults, fetch strategy, and listeners.
@@ -70,7 +74,8 @@ class RemoteConfigService {
       keyMaintenanceTitle: 'We’ll Be Right Back!',
       keyMaintenanceMessage:
           'We’re currently performing quick scheduled maintenance to serve you better. Thank you for your patience, and please check back shortly!',
-      keyUpdateUrlAndroid: 'https://play.google.com/store/apps/details?id=com.expendly.app',
+      keyUpdateUrlAndroid:
+          'https://play.google.com/store/apps/details?id=com.expendly.app',
       keyUpdateUrlIos: 'https://apps.apple.com/app/expendly/id000000000',
     });
 
@@ -80,7 +85,8 @@ class RemoteConfigService {
     // 3. Real-time update listener for server-side config changes
     _remoteConfig.onConfigUpdated.listen((event) async {
       await _remoteConfig.activate();
-      AppLogger.i('RemoteConfig real-time config updated: ${event.updatedKeys}');
+      AppLogger.i(
+          'RemoteConfig real-time config updated: ${event.updatedKeys}');
       _notifyListeners();
     });
 
@@ -115,17 +121,22 @@ class RemoteConfigService {
   bool get isMaintenanceMode => _remoteConfig.getBool(keyIsMaintenanceMode);
   bool get isAdsEnabled => _remoteConfig.getBool(keyIsAdsEnabled);
 
-  String get minRequiredVersion => _remoteConfig.getString(keyMinRequiredVersion);
+  String get minRequiredVersion =>
+      _remoteConfig.getString(keyMinRequiredVersion);
   String get latestVersion => _remoteConfig.getString(keyLatestVersion);
 
   String get forceUpdateTitle => _remoteConfig.getString(keyForceUpdateTitle);
-  String get forceUpdateMessage => _remoteConfig.getString(keyForceUpdateMessage);
+  String get forceUpdateMessage =>
+      _remoteConfig.getString(keyForceUpdateMessage);
 
-  String get optionalUpdateTitle => _remoteConfig.getString(keyOptionalUpdateTitle);
-  String get optionalUpdateMessage => _remoteConfig.getString(keyOptionalUpdateMessage);
+  String get optionalUpdateTitle =>
+      _remoteConfig.getString(keyOptionalUpdateTitle);
+  String get optionalUpdateMessage =>
+      _remoteConfig.getString(keyOptionalUpdateMessage);
 
   String get maintenanceTitle => _remoteConfig.getString(keyMaintenanceTitle);
-  String get maintenanceMessage => _remoteConfig.getString(keyMaintenanceMessage);
+  String get maintenanceMessage =>
+      _remoteConfig.getString(keyMaintenanceMessage);
 
   String get updateUrlAndroid => _remoteConfig.getString(keyUpdateUrlAndroid);
   String get updateUrlIos => _remoteConfig.getString(keyUpdateUrlIos);
@@ -166,11 +177,27 @@ class RemoteConfigService {
   /// Utility to compare semantic version strings (e.g., "1.0.0" vs "1.1.0")
   bool _isVersionLower(String versionA, String versionB) {
     try {
-      final cleanA = versionA.trim().toLowerCase().replaceAll(RegExp(r'^v'), '').split('+').first;
-      final cleanB = versionB.trim().toLowerCase().replaceAll(RegExp(r'^v'), '').split('+').first;
+      final cleanA = versionA
+          .trim()
+          .toLowerCase()
+          .replaceAll(RegExp(r'^v'), '')
+          .split('+')
+          .first;
+      final cleanB = versionB
+          .trim()
+          .toLowerCase()
+          .replaceAll(RegExp(r'^v'), '')
+          .split('+')
+          .first;
 
-      final partsA = cleanA.split('.').map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0).toList();
-      final partsB = cleanB.split('.').map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0).toList();
+      final partsA = cleanA
+          .split('.')
+          .map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
+          .toList();
+      final partsB = cleanB
+          .split('.')
+          .map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
+          .toList();
 
       for (int i = 0; i < 3; i++) {
         final valA = i < partsA.length ? partsA[i] : 0;
