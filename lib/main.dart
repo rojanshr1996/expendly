@@ -32,8 +32,7 @@ Future<void> bootstrapApp(AppConfig config) async {
   WidgetsFlutterBinding.ensureInitialized();
   AppConfig.initialize(config);
 
-  AppLogger.i(
-      '🚀 Bootstrapping Expendly App [Flavor: ${config.flavor.name.toUpperCase()}]');
+  AppLogger.i('🚀 Bootstrapping Expendly App [Flavor: ${config.flavor.name.toUpperCase()}]');
 
   // Disable runtime font fetching — fonts are bundled in assets/google_fonts/
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -56,6 +55,25 @@ Future<void> bootstrapApp(AppConfig config) async {
     };
   } catch (e, stackTrace) {
     AppLogger.e('Firebase Initialization Error', e, stackTrace);
+  }
+
+  // Initialize Google Mobile Ads SDK before launching UI so BannerAd widgets don't race with SDK init
+  try {
+    if (!config.isProd || kDebugMode) {
+      MobileAds.instance.updateRequestConfiguration(
+        RequestConfiguration(
+          testDeviceIds: [
+            '46C0DB15A9FA6A4F25279356D6DAB1BC',
+            '1C06E5A48937F0CFF56867998657D82D',
+            '3183F11873D9EFBD0B19C0236AB90048'
+          ],
+        ),
+      );
+    }
+    await MobileAds.instance.initialize();
+    AppLogger.i('Google Mobile Ads SDK initialized successfully');
+  } catch (e, stackTrace) {
+    AppLogger.e('Google Mobile Ads Initialization Error', e, stackTrace);
   }
 
   // Launch UI immediately
@@ -85,27 +103,8 @@ Future<void> _initBackgroundServices(AppConfig config) async {
     AppLogger.e('RemoteConfigService Initialization Error', e, stackTrace);
   }
 
-  // Initialize Google Mobile Ads SDK
-  try {
-    // Register test device IDs for non-prod flavors or debug builds so test ads load correctly.
-    if (!config.isProd || kDebugMode) {
-      MobileAds.instance.updateRequestConfiguration(
-        RequestConfiguration(
-          // tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
-          testDeviceIds: [
-            '46C0DB15A9FA6A4F25279356D6DAB1BC',
-            '1C06E5A48937F0CFF56867998657D82D',
-            '3183F11873D9EFBD0B19C0236AB90048'
-          ],
-        ),
-      );
-    }
-    await MobileAds.instance.initialize();
-    AppLogger.i('Google Mobile Ads SDK initialized successfully');
-    InterstitialAdHelper.loadAd();
-  } catch (e, stackTrace) {
-    AppLogger.e('Google Mobile Ads Initialization Error', e, stackTrace);
-  }
+  // Preload interstitial ad after Remote Config is initialized
+  InterstitialAdHelper.loadAd();
 }
 
 void main() async {
@@ -156,9 +155,7 @@ class _ExpendlyAppState extends State<ExpendlyApp> with WidgetsBindingObserver {
 
   void _listenNotificationActions() {
     if (getIt.isRegistered<NotificationService>()) {
-      _notificationSub = getIt<NotificationService>()
-          .onNotificationAction
-          .listen(_handleNotificationAction);
+      _notificationSub = getIt<NotificationService>().onNotificationAction.listen(_handleNotificationAction);
     }
   }
 
@@ -189,25 +186,17 @@ class _ExpendlyAppState extends State<ExpendlyApp> with WidgetsBindingObserver {
           final action = payload.action?.toLowerCase();
           final target = payload.target?.toLowerCase();
 
-          if (action == 'add_transaction' ||
-              target == 'add_transaction' ||
-              target == 'modern_add_transaction') {
+          if (action == 'add_transaction' || target == 'add_transaction' || target == 'modern_add_transaction') {
             _appRouter.push(ModernAddTransactionRoute());
-          } else if (action == 'create_budget' ||
-              target == 'create_budget' ||
-              target == 'create_new_budget') {
+          } else if (action == 'create_budget' || target == 'create_budget' || target == 'create_new_budget') {
             _appRouter.push(CreateNewBudgetRoute());
           } else if (action == 'settings' || target == 'settings') {
             _appRouter.push(const SettingsRoute());
-          } else if (action == 'profile' ||
-              target == 'profile' ||
-              target == 'personal_profile') {
+          } else if (action == 'profile' || target == 'profile' || target == 'personal_profile') {
             _appRouter.push(const PersonalProfileRoute());
           } else if (action == 'about' || target == 'about') {
             _appRouter.push(const AboutRoute());
-          } else if (action == 'help' ||
-              target == 'help' ||
-              target == 'help_support') {
+          } else if (action == 'help' || target == 'help' || target == 'help_support') {
             _appRouter.push(const HelpSupportRoute());
           } else if (action == 'dashboard' || target == 'dashboard') {
             _appRouter.push(const DashboardRoute());
@@ -239,9 +228,8 @@ class _ExpendlyAppState extends State<ExpendlyApp> with WidgetsBindingObserver {
         final isTablet = width >= 600;
         final isLandscape = width > height;
 
-        final designSize = isTablet
-            ? (isLandscape ? const Size(1024, 768) : const Size(768, 1024))
-            : const Size(375, 812);
+        final designSize =
+            isTablet ? (isLandscape ? const Size(1024, 768) : const Size(768, 1024)) : const Size(375, 812);
 
         return ScreenUtilInit(
           designSize: designSize,
@@ -259,9 +247,7 @@ class _ExpendlyAppState extends State<ExpendlyApp> with WidgetsBindingObserver {
               builder: (context, themeModeStr, child) {
                 final themeMode = themeModeStr == 'dark'
                     ? ThemeMode.dark
-                    : (themeModeStr == 'system'
-                        ? ThemeMode.system
-                        : ThemeMode.light);
+                    : (themeModeStr == 'system' ? ThemeMode.system : ThemeMode.light);
 
                 return MaterialApp.router(
                   title: config.appName,
@@ -286,9 +272,7 @@ class _ExpendlyAppState extends State<ExpendlyApp> with WidgetsBindingObserver {
                       content = Banner(
                         message: config.flavor.name.toUpperCase(),
                         location: BannerLocation.topEnd,
-                        color: config.isDev
-                            ? colorScheme.tertiary
-                            : colorScheme.secondary,
+                        color: config.isDev ? colorScheme.tertiary : colorScheme.secondary,
                         child: content,
                       );
                     }

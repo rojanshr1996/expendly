@@ -9,19 +9,15 @@ class AdHelper {
   static const _prodAndroidBannerId = 'ca-app-pub-6085838191865376/3254027211';
   static const _prodIosBannerId = 'ca-app-pub-6085838191865376/8343302097';
 
-  static const _prodAndroidInterstitialId =
-      'ca-app-pub-6085838191865376/7601621283';
-  static const _prodIosInterstitialId =
-      'ca-app-pub-6085838191865376/8343302097';
+  static const _prodAndroidInterstitialId = 'ca-app-pub-6085838191865376/7601621283';
+  static const _prodIosInterstitialId = 'ca-app-pub-6085838191865376/8343302097';
 
   // Google's Official Test Ad Unit IDs (Always serve test ads without publisher account issues)
   static const _testAndroidBannerId = 'ca-app-pub-3940256099942544/6300978111';
   static const _testIosBannerId = 'ca-app-pub-3940256099942544/2934735716';
 
-  static const _testAndroidInterstitialId =
-      'ca-app-pub-3940256099942544/1033173712';
-  static const _testIosInterstitialId =
-      'ca-app-pub-3940256099942544/4411468910';
+  static const _testAndroidInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
+  static const _testIosInterstitialId = 'ca-app-pub-3940256099942544/4411468910';
 
   static String get bannerAdUnitId {
     // In debug mode or non-prod flavors, always use Google's official test ad units
