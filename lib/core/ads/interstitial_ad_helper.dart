@@ -33,7 +33,8 @@ class InterstitialAdHelper {
           _isLoading = false;
         },
         onAdFailedToLoad: (error) {
-          developer.log('InterstitialAd failed to load: ${error.message}', name: 'AdMob');
+          developer.log('InterstitialAd failed to load: ${error.message}',
+              name: 'AdMob');
           _interstitialAd = null;
           _isLoading = false;
         },
@@ -61,7 +62,8 @@ class InterstitialAdHelper {
           onAdDismissed();
         },
         onAdFailedToShowFullScreenContent: (ad, err) {
-          developer.log('InterstitialAd failed to show: ${err.message}', name: 'AdMob');
+          developer.log('InterstitialAd failed to show: ${err.message}',
+              name: 'AdMob');
           ad.dispose();
           _interstitialAd = null;
           loadAd(); // Preload next ad
@@ -70,7 +72,8 @@ class InterstitialAdHelper {
       );
       _interstitialAd!.show();
     } else {
-      developer.log('InterstitialAd was not ready yet when requested to show.', name: 'AdMob');
+      developer.log('InterstitialAd was not ready yet when requested to show.',
+          name: 'AdMob');
       loadAd(); // Try preloading for next attempt
       onAdDismissed();
     }
