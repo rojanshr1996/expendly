@@ -5,6 +5,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../di/injection.dart';
 import '../../services/remote_config_service.dart';
+import '../../utils/app_logger.dart';
 
 class BannerAdWidget extends StatefulWidget {
   final String adUnitId;
@@ -17,7 +18,13 @@ class BannerAdWidget extends StatefulWidget {
 
 class _BannerAdWidgetState extends State<BannerAdWidget>
     with SingleTickerProviderStateMixin {
+  /// Delay before the first retry; doubles on each further failure.
+  static const Duration _initialRetryDelay = Duration(seconds: 30);
+  static const int _maxRetries = 3;
+
   BannerAd? _bannerAd;
+  Timer? _retryTimer;
+  int _retryCount = 0;
   bool _isLoaded = false;
   late final AnimationController _controller;
   late final Animation<double> _fadeAnimation;
@@ -92,6 +99,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
       listener: BannerAdListener(
         onAdLoaded: (ad) {
           developer.log('BannerAd loaded.', name: 'AdMob');
+          _retryCount = 0;
           if (mounted) {
             setState(() {
               _isLoaded = true;
@@ -100,17 +108,31 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
           }
         },
         onAdFailedToLoad: (ad, err) {
-          developer.log('BannerAd failed to load: ${err.message}',
-              name: 'AdMob');
+          // Warning level so the reason stays visible in production logs.
+          AppLogger.w(
+              'BannerAd failed to load (code ${err.code}, ${err.domain}): ${err.message}');
           ad.dispose();
+          _bannerAd = null;
+          _scheduleRetry();
         },
       ),
     )..load();
   }
 
+  /// Retries a failed load (no fill, offline, ...) with exponential backoff.
+  void _scheduleRetry() {
+    if (!mounted || _retryCount >= _maxRetries) return;
+    _retryTimer?.cancel();
+    _retryTimer = Timer(_initialRetryDelay * (1 << _retryCount), () {
+      if (mounted && _bannerAd == null) _loadAd();
+    });
+    _retryCount++;
+  }
+
   @override
   void dispose() {
     _adsEnabledSubscription?.cancel();
+    _retryTimer?.cancel();
     _controller.dispose();
     _bannerAd?.dispose();
     super.dispose();

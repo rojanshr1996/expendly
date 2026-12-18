@@ -6,11 +6,11 @@ import 'package:flutter/foundation.dart';
 class AdHelper {
   // Production Ad Unit IDs (Configured in Google AdMob Console)
   // Format: ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY
-  static const _prodAndroidBannerId = 'ca-app-pub-6085838191865376/8343302097';
+  static const _prodAndroidBannerId = 'ca-app-pub-6085838191865376/3254027211';
   static const _prodIosBannerId = 'ca-app-pub-6085838191865376/8343302097';
 
   static const _prodAndroidInterstitialId =
-      'ca-app-pub-6085838191865376/8343302097';
+      'ca-app-pub-6085838191865376/7601621283';
   static const _prodIosInterstitialId =
       'ca-app-pub-6085838191865376/8343302097';
 

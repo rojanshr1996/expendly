@@ -51,6 +51,7 @@ import '../services/pdf_report_service.dart';
 import '../services/preference_service.dart';
 import '../services/remote_config_service.dart';
 import '../services/secure_storage_service.dart';
+import '../services/storage/backup_storage_provider.dart';
 import '../utils/app_logger.dart';
 import 'injection.config.dart';
 
@@ -101,6 +102,12 @@ Future<void> configureDependencies([String? environment]) async {
   if (!getIt.isRegistered<QuickEntryPreferences>()) {
     getIt.registerLazySingleton<QuickEntryPreferences>(
         () => QuickEntryPreferences(getIt<SharedPreferences>()));
+  }
+  // The generated registration only covers the prod and dev environments, so qa
+  // needs this one for DataExportImportService and BackupService to resolve.
+  if (!getIt.isRegistered<BackupStorageProvider>()) {
+    getIt.registerLazySingleton<BackupStorageProvider>(
+        () => BackupStorageProviderFactory.create());
   }
   if (!getIt.isRegistered<DataExportImportService>()) {
     getIt.registerLazySingleton<DataExportImportService>(
