@@ -9,6 +9,21 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// Some plugins (file_picker, flutter_local_notifications, ...) hardcode an old
+// compileSdk, but their AndroidX dependencies need 36+. Raise only those below it.
+// Must stay above evaluationDependsOn, which evaluates projects eagerly.
+def minPluginCompileSdk = 36
+subprojects {
+    afterEvaluate { project ->
+        if (project.plugins.hasPlugin('com.android.library')) {
+            def android = project.extensions.getByName('android')
+            def current = android.compileSdk
+            if (current != null && current < minPluginCompileSdk) {
+                android.compileSdk = minPluginCompileSdk
+            }
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(':app')
 }

@@ -22,3 +22,11 @@
 
 # Keep Local Authentication
 -keep class androidx.biometric.** { *; }
+
+# AGP 9 (R8 strict full mode) no longer keeps the default constructor for
+# "-keep class X" rules without members. These libraries ship such rules but
+# instantiate the classes by reflection, so keep the constructors explicitly.
+# Without the Room rule, release builds crash at launch (WorkManager's WorkDatabase).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

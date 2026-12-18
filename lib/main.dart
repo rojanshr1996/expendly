@@ -58,6 +58,25 @@ Future<void> bootstrapApp(AppConfig config) async {
     AppLogger.e('Firebase Initialization Error', e, stackTrace);
   }
 
+  // Initialize Google Mobile Ads SDK before launching UI so BannerAd widgets don't race with SDK init
+  try {
+    if (!config.isProd || kDebugMode) {
+      MobileAds.instance.updateRequestConfiguration(
+        RequestConfiguration(
+          testDeviceIds: [
+            '46C0DB15A9FA6A4F25279356D6DAB1BC',
+            '1C06E5A48937F0CFF56867998657D82D',
+            '3183F11873D9EFBD0B19C0236AB90048'
+          ],
+        ),
+      );
+    }
+    await MobileAds.instance.initialize();
+    AppLogger.i('Google Mobile Ads SDK initialized successfully');
+  } catch (e, stackTrace) {
+    AppLogger.e('Google Mobile Ads Initialization Error', e, stackTrace);
+  }
+
   // Launch UI immediately
   runApp(const ExpendlyApp());
 
@@ -85,23 +104,8 @@ Future<void> _initBackgroundServices(AppConfig config) async {
     AppLogger.e('RemoteConfigService Initialization Error', e, stackTrace);
   }
 
-  // Initialize Google Mobile Ads SDK
-  try {
-    // Register test device IDs for non-prod flavors or debug builds so test ads load correctly.
-    if (!config.isProd || kDebugMode) {
-      MobileAds.instance.updateRequestConfiguration(
-        RequestConfiguration(
-          tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
-          testDeviceIds: ['3183F11873D9EFBD0B19C0236AB90048'],
-        ),
-      );
-    }
-    await MobileAds.instance.initialize();
-    AppLogger.i('Google Mobile Ads SDK initialized successfully');
-    InterstitialAdHelper.loadAd();
-  } catch (e, stackTrace) {
-    AppLogger.e('Google Mobile Ads Initialization Error', e, stackTrace);
-  }
+  // Preload interstitial ad after Remote Config is initialized
+  InterstitialAdHelper.loadAd();
 }
 
 void main() async {

@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -277,7 +274,7 @@ abstract class AppLocalizations {
   /// App version label on splash screen
   ///
   /// In en, this message translates to:
-  /// **'VER 1.2.0'**
+  /// **'VER 1.2.1'**
   String get appVersion;
 
   /// Header title for currency setup page
@@ -1687,7 +1684,7 @@ abstract class AppLocalizations {
   /// Subtitle for About page menu item
   ///
   /// In en, this message translates to:
-  /// **'Version 1.2.0'**
+  /// **'Version 1.2.1'**
   String get aboutExpendlySubtitle;
 
   /// Menu title for Terms & Conditions page
