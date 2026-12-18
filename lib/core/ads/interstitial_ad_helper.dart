@@ -5,6 +5,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../di/injection.dart';
 import '../services/remote_config_service.dart';
+import '../utils/app_logger.dart';
 import 'ad_helper.dart';
 
 /// Helper class for preloading and displaying Google Mobile Ads Interstitial Ads.
@@ -33,8 +34,9 @@ class InterstitialAdHelper {
           _isLoading = false;
         },
         onAdFailedToLoad: (error) {
-          developer.log('InterstitialAd failed to load: ${error.message}',
-              name: 'AdMob');
+          // Warning level so the reason stays visible in production logs.
+          AppLogger.w(
+              'InterstitialAd failed to load (code ${error.code}, ${error.domain}): ${error.message}');
           _interstitialAd = null;
           _isLoading = false;
         },

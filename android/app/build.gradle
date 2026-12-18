@@ -52,6 +52,10 @@ android {
     compileSdk 36
     ndkVersion "28.2.13676358"
 
+    buildFeatures {
+        resValues true
+    }
+
     compileOptions {
         coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17
